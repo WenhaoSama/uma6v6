@@ -244,13 +244,21 @@ const UMA_LIST = [
 const UMA_BY_ID = new Map(UMA_LIST.map(u => [u.id, u]));
 
 const SEQ = [
+  // 第一輪 Ban（每隊 4 Ban，共 8 Ban）
   { t: 'blue', a: 'ban', s: 0 }, { t: 'red', a: 'ban', s: 0 },
   { t: 'blue', a: 'ban', s: 1 }, { t: 'red', a: 'ban', s: 1 },
+  { t: 'blue', a: 'ban', s: 2 }, { t: 'red', a: 'ban', s: 2 },
+  { t: 'blue', a: 'ban', s: 3 }, { t: 'red', a: 'ban', s: 3 },
+  // 第一輪 Pick（每隊 3 Pick）
   { t: 'blue', a: 'pick', s: 0 }, { t: 'red', a: 'pick', s: 0 },
   { t: 'red', a: 'pick', s: 1 }, { t: 'blue', a: 'pick', s: 1 },
   { t: 'blue', a: 'pick', s: 2 }, { t: 'red', a: 'pick', s: 2 },
-  { t: 'red', a: 'ban', s: 2 }, { t: 'blue', a: 'ban', s: 2 },
-  { t: 'red', a: 'ban', s: 3 }, { t: 'blue', a: 'ban', s: 3 },
+  // 第二輪 Ban（每隊再 4 Ban，累計每隊 8 Ban）
+  { t: 'red', a: 'ban', s: 4 }, { t: 'blue', a: 'ban', s: 4 },
+  { t: 'red', a: 'ban', s: 5 }, { t: 'blue', a: 'ban', s: 5 },
+  { t: 'red', a: 'ban', s: 6 }, { t: 'blue', a: 'ban', s: 6 },
+  { t: 'red', a: 'ban', s: 7 }, { t: 'blue', a: 'ban', s: 7 },
+  // 第二輪 Pick（每隊再 3 Pick，累計每隊 6 Pick）
   { t: 'red', a: 'pick', s: 3 }, { t: 'blue', a: 'pick', s: 3 },
   { t: 'blue', a: 'pick', s: 4 }, { t: 'red', a: 'pick', s: 4 },
   { t: 'red', a: 'pick', s: 5 }, { t: 'blue', a: 'pick', s: 5 }
@@ -267,7 +275,7 @@ function createGameState(gameNum) {
     usedBases: [],
     matchBlue: [],
     matchRed: [],
-    bans: { blue: [null, null, null, null], red: [null, null, null, null] },
+    bans: { blue: Array(8).fill(null), red: Array(8).fill(null) },
     picks: { blue: Array(6).fill(null), red: Array(6).fill(null) },
   };
 }
@@ -275,7 +283,7 @@ function createGameState(gameNum) {
 function createRoom(roomId) {
   return {
     roomId,
-    variantLock: true,
+    variantLock: false,
     globalBlue: [],
     globalRed: [],
     game: createGameState(1),
@@ -386,7 +394,7 @@ io.on('connection', (socket) => {
   socket.on('bp:toggleVariant', ({ checked }) => {
     const room = rooms.get(joinedRoomId);
     if (!room || myRole === 'spectator' || room.game.step > 0) return;
-    room.variantLock = Boolean(checked);
+    room.variantLock = false;
     io.to(joinedRoomId).emit('bp:state', serializeRoom(room));
   });
 
